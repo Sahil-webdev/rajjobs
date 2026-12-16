@@ -23,6 +23,7 @@ const examDetailSchema = new mongoose.Schema({
       message: '{VALUE} is not a valid category'
     }
   },
+  categories: [{ type: String, enum: ['SSC', 'UPSC', 'Railway', 'Banking', 'Defence', 'State Wise', 'Teaching', 'Police'] }],
   metaDescription: {
     type: String,
     default: '' // Optional field - not required

@@ -1,10 +1,11 @@
 const nodemailer = require('nodemailer');
+const { randomInt } = require('crypto');
 
 /**
  * Generate 6-digit OTP
  */
 function generateOTP() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return randomInt(100000, 1000000).toString();
 }
 
 /**
@@ -14,14 +15,19 @@ function createTransporter() {
   const emailEnabled = process.env.EMAIL_ENABLED === 'true';
   
   if (!emailEnabled) {
-    console.log('⚠️ Email disabled - OTP will be logged to console');
-    return null;
+    throw new Error('Email delivery is not enabled');
   }
+
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) throw new Error('SMTP credentials are missing');
+  const port = Number.parseInt(process.env.SMTP_PORT, 10) || 587;
 
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT) || 587,
-    secure: false, // true for 465, false for other ports
+    port,
+    secure: port === 465,
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
@@ -33,19 +39,6 @@ function createTransporter() {
  * Send OTP email
  */
 async function sendOTPEmail(email, otp) {
-  const emailEnabled = process.env.EMAIL_ENABLED === 'true';
-
-  // Development mode - just log to console
-  if (!emailEnabled) {
-    console.log('\n=======================================');
-    console.log('📧 [EMAIL DISABLED] OTP Email Details:');
-    console.log(`📨 To: ${email}`);
-    console.log(`🔐 OTP: ${otp}`);
-    console.log('⚠️ Set EMAIL_ENABLED=true in .env to send real emails');
-    console.log('=======================================\n');
-    return { success: true, mode: 'console' };
-  }
-
   // Production mode - send real email
   try {
     const transporter = createTransporter();
@@ -123,15 +116,7 @@ async function sendOTPEmail(email, otp) {
   } catch (error) {
     console.error('❌ Email sending failed:', error.message);
     
-    // Fallback to console logging
-    console.log('\n=======================================');
-    console.log('📧 [EMAIL FAILED - CONSOLE FALLBACK]');
-    console.log(`📨 To: ${email}`);
-    console.log(`🔐 OTP: ${otp}`);
-    console.log(`❌ Error: ${error.message}`);
-    console.log('=======================================\n');
-    
-    return { success: true, mode: 'console-fallback', error: error.message };
+    throw error;
   }
 }
 

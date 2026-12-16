@@ -8,6 +8,7 @@ interface ExamDetail {
   title: string;
   slug: string;
   category: string;
+  categories?: string[];
   status: string;
   lastUpdated: string;
 }
@@ -259,7 +260,7 @@ export default function ExamDetailsPage() {
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                  <span className="badge-primary">{exam.category}</span>
+                  <span className="badge-primary">{exam.categories?.length ? exam.categories.join(', ') : exam.category}</span>
                   <span style={{ fontSize: '11px', color: '#9ca3af' }}>
                     {new Date(exam.lastUpdated).toLocaleDateString('en-US', { 
                       month: 'short', 

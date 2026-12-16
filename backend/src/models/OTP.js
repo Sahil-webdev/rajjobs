@@ -6,6 +6,7 @@ const OTPSchema = new mongoose.Schema({
   purpose: { type: String, enum: ['password_reset'], required: true },
   expiresAt: { type: Date, required: true },
   verified: { type: Boolean, default: false },
+  attempts: { type: Number, default: 0 },
   createdAt: { type: Date, default: Date.now }
 });
 

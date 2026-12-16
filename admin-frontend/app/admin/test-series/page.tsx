@@ -64,7 +64,8 @@ export default function TestSeriesPage() {
         thumbnailUrl: form.thumbnailUrl,
         priceOriginal: Number(form.priceOriginal) || 0,
         priceSale: Number(form.priceSale) || 0,
-        isFree: form.isFree
+        isFree: form.isFree,
+        externalLink: form.externalLink || ''
       };
 
       if (editingId) {
@@ -91,7 +92,8 @@ export default function TestSeriesPage() {
       thumbnailUrl: ts.thumbnailUrl || "",
       priceOriginal: ts.priceOriginal,
       priceSale: ts.priceSale,
-      isFree: ts.isFree || false
+      isFree: ts.isFree || false,
+      externalLink: ts.externalLink || ''
     });
     setEditingId(ts._id);
     window.scrollTo({ top: 0, behavior: "smooth" });

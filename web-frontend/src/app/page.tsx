@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import EnquiryForm from "@/components/enquiry-form";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
@@ -150,14 +150,37 @@ export default function Home() {
   ];
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const notificationsRef = useRef<HTMLDivElement>(null);
+  const notificationsPaused = useRef(false);
 
   useEffect(() => {
     // Fetch notifications from API
-    fetch(`${API_BASE}/api/public/notifications?limit=4`)
-      .then(res => res.json())
-      .then(data => setNotifications(data))
+    fetch(`${API_BASE}/api/public/notifications`)
+      .then(res => {
+        if (!res.ok) throw new Error('Unable to load notifications');
+        return res.json();
+      })
+      .then(data => setNotifications(Array.isArray(data) ? data : []))
       .catch(err => console.error('Error fetching notifications:', err));
   }, []);
+
+  useEffect(() => {
+    const container = notificationsRef.current;
+    if (!container || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let previous = 0;
+    let frame = 0;
+    const scroll = (time: number) => {
+      if (previous && !notificationsPaused.current && container.scrollHeight > container.clientHeight) {
+        const end = container.scrollHeight - container.clientHeight;
+        if (container.scrollTop >= end - 1) container.scrollTop = 0;
+        else container.scrollTop = Math.min(end, container.scrollTop + Math.min(time - previous, 50) * 0.035);
+      }
+      previous = time;
+      frame = requestAnimationFrame(scroll);
+    };
+    frame = requestAnimationFrame(scroll);
+    return () => cancelAnimationFrame(frame);
+  }, [notifications]);
 
 
   return (
@@ -272,9 +295,17 @@ export default function Home() {
                 </svg>
                 Latest Notifications
               </div>
-              <div className="relative h-[360px] overflow-hidden">
-                <div className="absolute inset-0 fade-mask" aria-hidden></div>
-                <div className="scroll-vertical space-y-3 px-4 py-4 cursor-pointer">
+              <div className="overflow-hidden">
+              <div ref={notificationsRef} className="notifications-scroll h-[360px] overflow-y-auto" tabIndex={0} aria-label="Latest notifications"
+                onMouseEnter={() => { notificationsPaused.current = true; }}
+                onMouseLeave={() => { notificationsPaused.current = false; }}
+                onFocus={() => { notificationsPaused.current = true; }}
+                onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) notificationsPaused.current = false; }}
+                onTouchStart={() => { notificationsPaused.current = true; }}
+                onTouchEnd={() => { notificationsPaused.current = false; }}
+                onTouchCancel={() => { notificationsPaused.current = false; }}>
+                <div className="space-y-3 px-4 py-4">
+                  {notifications.length === 0 && <p className="text-sm text-slate-500">No notifications available yet.</p>}
                   {notifications.map((item, idx) => (
                     <a
                       key={item._id || idx}
@@ -291,6 +322,7 @@ export default function Home() {
                     </a>
                   ))}
                 </div>
+              </div>
               </div>
             </div>
           </div>
@@ -441,14 +473,14 @@ export default function Home() {
                             )}
                           </div>
                         )}
-                        <a
-                          href={ts.externalLink || "https://play.google.com/store/apps/details?id=com.yqkbnq.aofamv&hl=en"}
+                        {ts.externalLink?.trim() ? <a
+                          href={ts.externalLink.trim()}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition inline-block text-center"
                         >
                           View Details
-                        </a>
+                        </a> : <span className="rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-500">View Details</span>}
                       </div>
                     </div>
                   </div>

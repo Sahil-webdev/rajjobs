@@ -23,14 +23,17 @@ export default function ForgotPasswordPage() {
     setMessage("");
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    const trimmedEmail = email.trim();
+    if (!emailRegex.test(trimmedEmail)) {
       setError("Please enter a valid email address");
       return;
     }
 
     try {
       setLoading(true);
-      const response = await axios.post(`${API_URL}/api/admin/password-reset/send-otp`, { email });
+      const response = await axios.post(`${API_URL}/api/admin/password-reset/send-otp`, { email: trimmedEmail });
+      setEmail(trimmedEmail);
+      setOtp("");
       setMessage(response.data.message);
       setStep(2);
     } catch (error: any) {
@@ -211,7 +214,7 @@ export default function ForgotPasswordPage() {
 
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => { setStep(1); setError(""); setMessage(""); setOtp(""); }}
               style={{ width: "100%", background: "transparent", color: "#667eea", border: "2px solid #667eea", borderRadius: "8px", padding: "14px", fontSize: "14px", fontWeight: "600", cursor: "pointer", marginTop: "12px" }}
             >
               Change Email Address

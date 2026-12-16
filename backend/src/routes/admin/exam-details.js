@@ -41,7 +41,7 @@ router.get('/', asyncHandler(async (req, res) => {
   
   let query = {};
   
-  if (category) query.category = category;
+  if (category) query.$and = [{ $or: [{ category }, { categories: category }] }];
   if (status) query.status = status;
   if (search) {
     query.$or = [
@@ -52,7 +52,7 @@ router.get('/', asyncHandler(async (req, res) => {
   
   const examDetails = await ExamDetail.find(query)
     .sort({ createdAt: -1 })
-    .select('title slug category status updatedAt');
+    .select('title slug category categories status updatedAt');
   
   res.json({
     success: true,
@@ -89,6 +89,7 @@ router.post('/', asyncHandler(async (req, res) => {
     title,
     slug,
     category,
+    categories,
     metaDescription,
     formattedNote,
     status,
@@ -98,6 +99,7 @@ router.post('/', asyncHandler(async (req, res) => {
     faqs
   } = req.body;
 
+  if (categories !== undefined && (!Array.isArray(categories) || !categories.length)) return res.status(400).json({ success: false, message: 'Select at least one category.' });
   const jobDetailsError = validateJobDetails(jobDetails);
   if (jobDetailsError) return res.status(400).json({ success: false, message: jobDetailsError });
   const faqResult = normalizeFaqs(faqs);
@@ -106,7 +108,8 @@ router.post('/', asyncHandler(async (req, res) => {
   const examDetail = await ExamDetail.create({
     title,
     slug,
-    category,
+    category: categories?.length ? categories[0] : category,
+    categories: categories?.length ? categories : [category],
     metaDescription,
     formattedNote,
     status,
@@ -132,6 +135,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
     title,
     slug,
     category,
+    categories,
     metaDescription,
     formattedNote,
     status,
@@ -141,6 +145,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
     faqs
   } = req.body;
 
+  if (categories !== undefined && (!Array.isArray(categories) || !categories.length)) return res.status(400).json({ success: false, message: 'Select at least one category.' });
   const jobDetailsError = validateJobDetails(jobDetails);
   if (jobDetailsError) return res.status(400).json({ success: false, message: jobDetailsError });
   const faqResult = normalizeFaqs(faqs);
@@ -151,7 +156,8 @@ router.put('/:id', asyncHandler(async (req, res) => {
     {
       title,
       slug,
-      category,
+      category: categories?.length ? categories[0] : category,
+      ...(categories !== undefined ? { categories } : {}),
       metaDescription,
       formattedNote,
       status,

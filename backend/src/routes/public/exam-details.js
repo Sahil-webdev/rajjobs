@@ -10,7 +10,7 @@ router.get('/', asyncHandler(async (req, res) => {
   const { category } = req.query;
   
   let query = { status: 'published' };
-  if (category) query.category = category;
+  if (category) query.$or = [{ category }, { categories: category }];
   
   const examDetails = await ExamDetail.find(query)
     .sort({ updatedAt: -1 })
@@ -43,6 +43,7 @@ router.get('/search/:query', asyncHandler(async (req, res) => {
     $or: [
       { title: { $regex: searchQuery, $options: 'i' } },
       { category: { $regex: searchQuery, $options: 'i' } },
+      { categories: { $regex: searchQuery, $options: 'i' } },
       { metaDescription: { $regex: searchQuery, $options: 'i' } }
     ]
   })
@@ -65,7 +66,7 @@ router.get('/:slug/related', asyncHandler(async (req, res) => {
   const currentExam = await ExamDetail.findOne({ 
     slug: req.params.slug,
     status: 'published'
-  }).select('category');
+  }).select('category categories');
   
   if (!currentExam) {
     return res.status(404).json({
@@ -77,7 +78,7 @@ router.get('/:slug/related', asyncHandler(async (req, res) => {
   // Fetch related exams: same category, exclude current exam, limit to 4
   const relatedExams = await ExamDetail.find({
     status: 'published',
-    category: currentExam.category,
+    $or: [{ category: { $in: [currentExam.category, ...(currentExam.categories || [])] } }, { categories: { $in: [currentExam.category, ...(currentExam.categories || [])] } }],
     slug: { $ne: req.params.slug } // Exclude current exam
   })
     .sort({ updatedAt: -1 })

@@ -93,7 +93,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/test-series" className="text-sm text-slate-400 transition hover:text-blue-400">
+                <Link href="/testseries" className="text-sm text-slate-400 transition hover:text-blue-400">
                   Test Series
                 </Link>
               </li>

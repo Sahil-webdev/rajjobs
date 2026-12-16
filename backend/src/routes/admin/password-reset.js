@@ -8,7 +8,7 @@ const asyncHandler = require('../../utils/asyncHandler');
 
 // Step 1: Send OTP to email for password reset
 router.post('/send-otp', asyncHandler(async (req, res) => {
-  const { email } = req.body;
+  const email = typeof req.body.email === 'string' ? req.body.email.trim() : '';
 
   if (!email) {
     return res.status(400).json({ message: 'Email address is required' });
@@ -30,6 +30,9 @@ router.post('/send-otp', asyncHandler(async (req, res) => {
     });
   }
 
+  const recentOtp = await OTP.findOne({ email, purpose: 'password_reset', createdAt: { $gt: new Date(Date.now() - 60 * 1000) } });
+  if (recentOtp) return res.status(429).json({ message: 'Please wait one minute before requesting another OTP.' });
+
   // Delete any existing OTPs for this email
   await OTP.deleteMany({ email, purpose: 'password_reset' });
 
@@ -38,7 +41,7 @@ router.post('/send-otp', asyncHandler(async (req, res) => {
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
   // Save OTP to database
-  await OTP.create({
+  const otpRecord = await OTP.create({
     email,
     otp,
     purpose: 'password_reset',
@@ -47,34 +50,39 @@ router.post('/send-otp', asyncHandler(async (req, res) => {
   });
 
   // Send OTP via Email
-  const emailResult = await sendOTPEmail(email, otp);
+  try {
+    await sendOTPEmail(email, otp);
+  } catch (error) {
+    await OTP.deleteOne({ _id: otpRecord._id });
+    return res.status(503).json({ message: 'Unable to send OTP email. Please try again later or contact support.' });
+  }
 
   res.json({
     message: 'OTP sent successfully to your email address',
     expiresIn: '10 minutes',
-    email: email.replace(/(.{2})(.*)(@.*)/, '$1****$3'), // Mask email
-    emailMode: emailResult.mode || 'sent' // console/email/console-fallback
+    email: email.replace(/(.{2})(.*)(@.*)/, '$1****$3') // Mask email
   });
 }));
 
 // Step 2: Verify OTP
 router.post('/verify-otp', asyncHandler(async (req, res) => {
-  const { email, otp } = req.body;
+  const email = typeof req.body.email === 'string' ? req.body.email.trim() : '';
+  const { otp } = req.body;
 
   if (!email || !otp) {
     return res.status(400).json({ message: 'Email address and OTP are required' });
   }
 
   // Find OTP
-  const otpRecord = await OTP.findOne({
+  const otpRecord = await OTP.findOneAndUpdate({
     email,
-    otp,
     purpose: 'password_reset',
     verified: false,
+    $or: [{ attempts: { $lt: 5 } }, { attempts: { $exists: false } }],
     expiresAt: { $gt: new Date() }
-  });
+  }, { $inc: { attempts: 1 } }, { new: true, sort: { createdAt: -1 } });
 
-  if (!otpRecord) {
+  if (!otpRecord || otpRecord.otp !== otp) {
     return res.status(400).json({ 
       message: 'Invalid or expired OTP. Please request a new OTP.' 
     });
@@ -92,7 +100,8 @@ router.post('/verify-otp', asyncHandler(async (req, res) => {
 
 // Step 3: Reset password with verified OTP
 router.post('/reset-password', asyncHandler(async (req, res) => {
-  const { email, otp, newPassword } = req.body;
+  const email = typeof req.body.email === 'string' ? req.body.email.trim() : '';
+  const { otp, newPassword } = req.body;
 
   if (!email || !otp || !newPassword) {
     return res.status(400).json({ 
@@ -101,9 +110,9 @@ router.post('/reset-password', asyncHandler(async (req, res) => {
   }
 
   // Validate password strength
-  if (newPassword.length < 8) {
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || Buffer.byteLength(newPassword, 'utf8') > 72) {
     return res.status(400).json({ 
-      message: 'Password must be at least 8 characters long' 
+      message: 'Password must be at least 8 characters and no more than 72 UTF-8 bytes.'
     });
   }
 

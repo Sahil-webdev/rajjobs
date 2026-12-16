@@ -21,7 +21,7 @@ const CKEDITOR_SCRIPT_URL = "https://cdn.ckeditor.com/4.22.1/full/ckeditor.js";
 const CKEDITOR_SCRIPT_ID = "rajjobs-ckeditor4-full";
 const JOB_HIGHLIGHTS_MARKER = "[[JOB_HIGHLIGHTS]]";
 const JOB_HIGHLIGHTS_PLACEHOLDER_PATTERN = /<p[^>]*>\s*\[\[JOB_HIGHLIGHTS\]\]\s*<\/p>|\[\[JOB_HIGHLIGHTS\]\]/gi;
-
+ 
 function jobHighlightsPlaceholder() {
   return `<div data-job-highlights="true" contenteditable="false" style="margin:16px 0;padding:16px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#172554;cursor:default;"><strong style="font-size:18px;">💼 Job Highlights</strong><br><span style="display:inline-block;margin-top:7px;color:#475569;">Live Organization, Posts, Last Date and Salary details will appear here on the website.</span><span style="display:none;">${JOB_HIGHLIGHTS_MARKER}</span></div>`;
 }
@@ -140,7 +140,7 @@ const RichEditor: FC<EditorProps> = ({ editorData, setEditorData, handleOnUpdate
           if (initialData !== latestDataRef.current) {
             latestDataRef.current = initialData;
             setEditorData(initialData);
-            handleOnUpdate(initialData, "description");
+            handleOnUpdate(initialData, "description"); 
           }
           if (initialData) editor.setData(initialData);
           setStatus(`CKEditor ${CKEDITOR.version} Full build loaded — ${visibleItems.length} tools available.`);

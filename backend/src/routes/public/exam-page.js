@@ -354,7 +354,7 @@ router.get('/exams/:slug', asyncHandler(async (req, res) => {
 
   const relatedExams = await ExamDetail.find({
     status: 'published',
-    category: exam.category,
+    $or: [{ category: { $in: [exam.category, ...(exam.categories || [])] } }, { categories: { $in: [exam.category, ...(exam.categories || [])] } }],
     slug: { $ne: exam.slug },
   })
     .sort({ updatedAt: -1 })

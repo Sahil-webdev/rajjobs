@@ -27,6 +27,7 @@ export default function CreateExamPage({ examId }: CreateExamPageProps = {}) {
     title: "",
     slug: "",
     category: "SSC",
+    categories: ["SSC"] as string[],
     metaDescription: "", // Hidden from UI - kept for type compatibility
     formattedNote: "", // Main content
     status: "published" as "draft" | "published", // Changed default to published
@@ -86,6 +87,7 @@ export default function CreateExamPage({ examId }: CreateExamPageProps = {}) {
           title: data.data.title || "",
           slug: data.data.slug || "",
           category: data.data.category || "SSC",
+          categories: data.data.categories?.length ? data.data.categories : [data.data.category || "SSC"],
           metaDescription: data.data.metaDescription || "",
           formattedNote: data.data.formattedNote || "",
           status: data.data.status || "draft",
@@ -280,27 +282,17 @@ export default function CreateExamPage({ examId }: CreateExamPageProps = {}) {
               <label style={{ fontWeight: '600', fontSize: '14px', color: '#374151', display: 'block', marginBottom: '8px' }}>
                 Category *
               </label>
-              <select
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                style={{
-                  width: '100%',
-                  padding: '10px 14px',
-                  border: '1px solid #d1d5db',
-                  borderRadius: '6px',
-                  fontSize: '14px',
-                  outline: 'none'
-                }}
-              >
-                <option value="SSC">SSC</option>
-                <option value="UPSC">UPSC</option>
-                <option value="Railway">Railway</option>
-                <option value="Banking">Banking</option>
-                <option value="Defence">Defence</option>
-                <option value="State Wise">State Wise</option>
-                <option value="Teaching">Teaching</option>
-                <option value="Police">Police</option>
-              </select>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px' }}>
+                {['SSC', 'UPSC', 'Railway', 'Banking', 'Defence', 'State Wise', 'Teaching', 'Police'].map((category) => (
+                  <label key={category} style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '14px' }}>
+                    <input type="checkbox" checked={formData.categories.includes(category)} onChange={(e) => setFormData((prev) => {
+                      const categories = e.target.checked ? [...prev.categories, category] : prev.categories.filter((item) => item !== category);
+                      return categories.length ? { ...prev, categories, category: categories[0] } : prev;
+                    })} />
+                    {category}
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div>
