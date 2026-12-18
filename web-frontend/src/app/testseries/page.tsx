@@ -23,8 +23,6 @@ export default function TestSeriesPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError(false);
     fetch(`${API_BASE}/api/public/test-series`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Unable to load test series");
@@ -54,7 +52,7 @@ export default function TestSeriesPage() {
         {loading ? <p className="py-12 text-center text-slate-600">Loading test series...</p> : error ? (
           <div className="py-12 text-center text-slate-600" role="alert">
             <p>Unable to load test series. Please try again.</p>
-            <button onClick={() => setAttempt((value) => value + 1)} className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Try Again</button>
+            <button onClick={() => { setLoading(true); setError(false); setAttempt((value) => value + 1); }} className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Try Again</button>
           </div>
         ) : filtered.length === 0 ? <p className="py-12 text-center text-slate-600">{search.trim() ? "No test series match your search." : "No test series available yet. Check back soon!"}</p> : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

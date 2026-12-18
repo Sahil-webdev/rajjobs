@@ -38,17 +38,6 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://x.com/raj_jobs74018"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800 text-slate-400 transition hover:bg-blue-600 hover:text-white"
-                aria-label="Twitter"
-              >
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
-                </svg>
-              </a>
-              <a
                 href="https://www.instagram.com/rajjobs12"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -60,7 +49,7 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://www.youtube.com/@rajjobs12"
+                href="https://www.youtube.com/@RajJobsOnlineClasses"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800 text-slate-400 transition hover:bg-blue-600 hover:text-white"
@@ -80,6 +69,11 @@ export default function Footer() {
               <li>
                 <Link href="/" className="text-sm text-slate-400 transition hover:text-blue-400">
                   Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/about-us" className="text-sm text-slate-400 transition hover:text-blue-400">
+                  About Us
                 </Link>
               </li>
               <li>
@@ -105,32 +99,32 @@ export default function Footer() {
             <h3 className="mb-4 text-base font-bold text-white">Popular Exams</h3>
             <ul className="space-y-2.5">
               <li>
-                <Link href="/exams/ssc" className="text-sm text-slate-400 transition hover:text-blue-400">
+                <Link href="/exams?category=SSC" className="text-sm text-slate-400 transition hover:text-blue-400">
                   SSC Exams
                 </Link>
               </li>
               <li>
-                <Link href="/exams/upsc" className="text-sm text-slate-400 transition hover:text-blue-400">
+                <Link href="/exams?category=UPSC" className="text-sm text-slate-400 transition hover:text-blue-400">
                   UPSC Exams
                 </Link>
               </li>
               <li>
-                <Link href="/exams/railway" className="text-sm text-slate-400 transition hover:text-blue-400">
+                <Link href="/exams?category=Railway" className="text-sm text-slate-400 transition hover:text-blue-400">
                   Railway Exams
                 </Link>
               </li>
               <li>
-                <Link href="/exams/defence" className="text-sm text-slate-400 transition hover:text-blue-400">
+                <Link href="/exams?category=Defence" className="text-sm text-slate-400 transition hover:text-blue-400">
                   Defence Exams
                 </Link>
               </li>
               <li>
-                <Link href="/exams/banking" className="text-sm text-slate-400 transition hover:text-blue-400">
+                <Link href="/exams?category=Banking" className="text-sm text-slate-400 transition hover:text-blue-400">
                   Banking Exams
                 </Link>
               </li>
               <li>
-                <Link href="/exams/teacher" className="text-sm text-slate-400 transition hover:text-blue-400">
+                <Link href="/exams?category=Teaching" className="text-sm text-slate-400 transition hover:text-blue-400">
                   Teacher Exams
                 </Link>
               </li>
@@ -145,7 +139,7 @@ export default function Footer() {
                 <svg className="h-5 w-5 flex-shrink-0 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
-                <span>+91 9376933777, +91 9376933777</span>
+                <span>+91 9376933777</span>
               </li>
               <li className="flex gap-3 text-sm text-slate-400">
                 <svg className="h-5 w-5 flex-shrink-0 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -164,6 +158,10 @@ export default function Footer() {
         <div className="mx-auto max-w-6xl px-4 py-6">
           <div className="flex flex-col items-center justify-between gap-4 text-sm text-slate-400 md:flex-row">
             <p>© 2024 Raj Jobs. All rights reserved.</p>
+            <div className="flex flex-wrap justify-center gap-5">
+              <Link href="/terms-and-conditions" className="transition hover:text-blue-400">Terms &amp; Conditions</Link>
+              <Link href="/privacy-policy" className="transition hover:text-blue-400">Privacy Policy</Link>
+            </div>
           </div>
         </div>
       </div>

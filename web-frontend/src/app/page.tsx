@@ -60,14 +60,6 @@ export default function Home() {
   const [testSeries, setTestSeries] = useState<TestSeries[]>([]);
   const [heroImageIdx, setHeroImageIdx] = useState(0);
   const [showAppStoreModal, setShowAppStoreModal] = useState(false);
-  const [examCounts, setExamCounts] = useState({
-    SSC: 0,
-    UPSC: 0,
-    Railway: 0,
-    Defence: 0,
-    Teacher: 0,
-    Banking: 0
-  });
 
   // Hero section right-side carousel images
   const heroImages = [
@@ -84,69 +76,28 @@ export default function Home() {
   }, [heroImages.length]);
 
   useEffect(() => {
-    fetchExamCounts();
-    fetchCourses();
-    fetchTestSeries();
+    const controller = new AbortController();
+    const load = <T,>(path: string, update: (data: T[]) => void) => {
+      fetch(`${API_BASE}${path}`, { signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+          return response.json();
+        })
+        .then((data) => { if (Array.isArray(data)) update(data); })
+        .catch((error) => { if (!controller.signal.aborted) console.error('Error loading homepage data:', error); });
+    };
+    load('/api/public/courses?limit=4', setCourses);
+    load('/api/public/test-series?limit=4', setTestSeries);
+    return () => controller.abort();
   }, []);
 
-  // Removed old banners carousel effect, not needed
-
-  const fetchCourses = async () => {
-    try {
-      const response = await fetch(
-        `${API_BASE}/api/public/courses?limit=4`
-      );
-      const data = await response.json();
-      setCourses(data);
-    } catch (error) {
-      console.error("Error fetching courses:", error);
-    }
-  };
-
-  const fetchTestSeries = async () => {
-    try {
-      const response = await fetch(
-        `${API_BASE}/api/public/test-series?limit=4`
-      );
-      const data = await response.json();
-      setTestSeries(data);
-    } catch (error) {
-      console.error("Error fetching test series:", error);
-    }
-  };
-
-  const fetchExamCounts = async () => {
-    try {
-      const categories = ["SSC", "UPSC", "Railway", "Defence", "Teacher", "Banking"];
-      const counts: any = {};
-
-      await Promise.all(
-        categories.map(async (category) => {
-          try {
-            const response = await fetch(
-              `${API_BASE}/api/public/exam-details?category=${category}&status=published`
-            );
-            const data = await response.json();
-            counts[category] = data.count || 0;
-          } catch {
-            counts[category] = 0;
-          }
-        })
-      );
-
-      setExamCounts(counts);
-    } catch (error) {
-      console.error("Error fetching exam counts:", error);
-    }
-  };
-
   const exams = [
-    { title: "SSC", count: `${examCounts.SSC}+ Exams`, color: "bg-blue-50", img: "/ssc2.png", icon: "", link: "/exams?category=SSC" },
-    { title: "UPSC", count: `${examCounts.UPSC}+ Exams`, color: "bg-indigo-50", img: "/upsc.png", icon: "", link: "/exams?category=UPSC" },
-    { title: "Railway", count: `${examCounts.Railway}+ Exams`, color: "bg-sky-50", img: "/railway.png", icon: "", link: "/exams?category=Railway" },
-    { title: "Defence", count: `${examCounts.Defence}+ Exams`, color: "bg-teal-50", img: "/defence.png", icon: "", link: "/exams?category=Defence" },
-    { title: "Teacher", count: `${examCounts.Teacher}+ Exams`, color: "bg-amber-50", img: "/teacher.png", icon: "", link: "/exams?category=Teacher" },
-    { title: "Banking", count: `${examCounts.Banking}+ Exams`, color: "bg-cyan-50", img: "/bank.png", icon: "", link: "/exams?category=Banking" },
+    { title: "SSC", color: "bg-blue-50", img: "/ssc2.png", icon: "", link: "/exams?category=SSC" },
+    { title: "UPSC", color: "bg-indigo-50", img: "/upsc.png", icon: "", link: "/exams?category=UPSC" },
+    { title: "Railway", color: "bg-sky-50", img: "/railway.png", icon: "", link: "/exams?category=Railway" },
+    { title: "Defence", color: "bg-teal-50", img: "/defence.png", icon: "", link: "/exams?category=Defence" },
+    { title: "Teacher", color: "bg-amber-50", img: "/teacher.png", icon: "", link: "/exams?category=Teaching" },
+    { title: "Banking", color: "bg-cyan-50", img: "/bank.png", icon: "", link: "/exams?category=Banking" },
   ];
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -278,7 +229,6 @@ export default function Home() {
                     </div>
                     <div>
                       <div className="text-lg font-semibold text-slate-900">{exam.title}</div>
-                      <div className="text-sm text-slate-500">{exam.count}</div>
                     </div>
                   </div>
                 </Link>
@@ -661,7 +611,7 @@ export default function Home() {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900 mb-1">Expert Faculty</h3>
-                    <p className="text-sm text-slate-600">Learn from India's top educators with years of experience in competitive exam preparation.</p>
+                    <p className="text-sm text-slate-600">Learn from India&apos;s top educators with years of experience in competitive exam preparation.</p>
                   </div>
                 </div>
 
@@ -815,7 +765,7 @@ export default function Home() {
             {/* Footer Note */}
             <div className="mt-6 p-3 bg-blue-50 rounded-lg">
               <p className="text-sm text-blue-800">
-                <span className="font-semibold">Note:</span> You'll be asked to enter the Organization ID during the app setup process.
+                <span className="font-semibold">Note:</span> You&apos;ll be asked to enter the Organization ID during the app setup process.
               </p>
             </div>
           </div>

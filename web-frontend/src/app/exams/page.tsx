@@ -1,6 +1,7 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 interface Exam {
   _id: string;
@@ -16,28 +17,41 @@ const categories = [
   { id: "upsc", label: "UPSC", value: "UPSC", icon: "🏛️" },
   { id: "railway", label: "Railway", value: "Railway", icon: "🚂" },
   { id: "defence", label: "Defence", value: "Defence", icon: "🎖️" },
-  { id: "teacher", label: "Teacher", value: "Teacher", icon: "📚" },
+  { id: "teacher", label: "Teacher", value: "Teaching", icon: "📚" },
   { id: "banking", label: "Banking", value: "Banking", icon: "🏦" },
   { id: "state-wise", label: "State Wise", value: "State Wise", icon: "🗺️" },
   { id: "police", label: "Police", value: "Police", icon: "👮" },
 ];
 
 export default function ExamsPage() {
+  return <Suspense fallback={<div className="min-h-screen bg-slate-50" />}><ExamsContent /></Suspense>;
+}
+
+function ExamsContent() {
+  const searchParams = useSearchParams();
+  const requested = searchParams.get('category');
+  const initialCategory = requested === 'Teacher' ? 'Teaching' : requested;
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("SSC");
+  const [selectedCategory, setSelectedCategory] = useState(() => categories.some((category) => category.value === initialCategory) ? initialCategory! : "SSC");
   const [examsData, setExamsData] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    const category = requested === 'Teacher' ? 'Teaching' : requested;
+    setSelectedCategory(categories.some((item) => item.value === category) ? category! : 'SSC');
+  }, [requested]);
+
   // Fetch exams from backend
   useEffect(() => {
+    const controller = new AbortController();
     const fetchExams = async () => {
       try {
         setLoading(true);
-        const apiUrl = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/api/public/exam-details?category=${selectedCategory}`;
+        const apiUrl = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/api/public/exam-details?category=${encodeURIComponent(selectedCategory)}`;
         console.log('🔍 Fetching exams from:', apiUrl);
         console.log('📂 Selected category:', selectedCategory);
         
-        const response = await fetch(apiUrl);
+        const response = await fetch(apiUrl, { signal: controller.signal });
         console.log('📡 Response status:', response.status);
         
         if (!response.ok) {
@@ -53,14 +67,16 @@ export default function ExamsPage() {
           setExamsData([]);
         }
       } catch (error) {
+        if (controller.signal.aborted) return;
         console.error('❌ Error fetching exams:', error);
         setExamsData([]);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     fetchExams();
+    return () => controller.abort();
   }, [selectedCategory]);
 
   // Filter exams based on search

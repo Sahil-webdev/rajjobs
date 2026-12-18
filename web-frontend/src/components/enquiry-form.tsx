@@ -49,10 +49,10 @@ export default function EnquiryForm() {
       } else {
         throw new Error(data.message || "Failed to submit");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setSubmitStatus({
         type: "error",
-        message: error.message || "Something went wrong. Please try again.",
+        message: error instanceof Error ? error.message : "Something went wrong. Please try again.",
       });
     } finally {
       setIsSubmitting(false);
@@ -120,6 +120,7 @@ export default function EnquiryForm() {
           </label>
           <input
             type="email"
+            suppressHydrationWarning
             id="email"
             name="email"
             value={formData.email}
