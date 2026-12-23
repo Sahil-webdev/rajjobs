@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const exams = await getExams();
   
   // Static pages
+  //hello
   const staticPages = [
     {
       url: baseUrl,

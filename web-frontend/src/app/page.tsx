@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import HomeClient from "@/components/home-client";
 
+
 export const metadata: Metadata = {
   title: { absolute: "Rajasthan Govt Jobs 2027 & Exam Preparation | RajJobs" },
   description:
