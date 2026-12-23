@@ -24,13 +24,18 @@ router.post('/', asyncHandler(async (req, res) => {
     description,
     priceOriginal,
     priceSale,
-    categories,
     instructor,
     externalLink
   } = req.body;
 
-  if (!title || !priceOriginal || !priceSale) {
-    return res.status(400).json({ message: 'title, priceOriginal, priceSale required' });
+  if (!title || !String(title).trim()) {
+    return res.status(400).json({ message: 'title required' });
+  }
+
+  const parsedOriginal = Number(priceOriginal) || 0;
+  const parsedSale = Number(priceSale) || 0;
+  if (parsedOriginal < 0 || parsedSale < 0) {
+    return res.status(400).json({ message: 'Prices cannot be negative' });
   }
 
   const slug = slugify(title);
@@ -42,9 +47,8 @@ router.post('/', asyncHandler(async (req, res) => {
     slug: slugFinal,
     thumbnailUrl,
     description,
-    priceOriginal,
-    priceSale,
-    categories,
+    priceOriginal: parsedOriginal,
+    priceSale: parsedSale,
     instructor,
     externalLink
   });
@@ -62,6 +66,13 @@ router.get('/:id', asyncHandler(async (req, res) => {
 // PUT /api/admin/courses/:id
 router.put('/:id', asyncHandler(async (req, res) => {
   const updates = { ...req.body };
+  delete updates.categories;
+  delete updates.category;
+  if (updates.priceOriginal !== undefined) updates.priceOriginal = Number(updates.priceOriginal) || 0;
+  if (updates.priceSale !== undefined) updates.priceSale = Number(updates.priceSale) || 0;
+  if (updates.priceOriginal < 0 || updates.priceSale < 0) {
+    return res.status(400).json({ message: 'Prices cannot be negative' });
+  }
   if (updates.title) {
     const slug = slugify(updates.title);
     updates.slug = `${slug}-${req.params.id.slice(-4)}`;

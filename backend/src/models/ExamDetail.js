@@ -1,5 +1,39 @@
 const mongoose = require('mongoose');
 
+const EXAM_CATEGORIES = [
+  'SSC',
+  'UPSC',
+  'Railway',
+  'Banking',
+  'Defence',
+  'State Wise',
+  'Teaching',
+  'Police',
+  'PSC & Civil Services',
+  'State PSC',
+  'Medical & Healthcare',
+  'Engineering',
+  'Judiciary & Court',
+  'Forest & Wildlife',
+  'Agriculture',
+  'Post Office',
+  'PSU',
+  'Research & Science',
+  'Clerk & Office',
+  'Municipal & Local Government',
+  'Cooperative & Insurance',
+  'Apprenticeship',
+  '10th Pass Jobs',
+  '12th Pass Jobs',
+  'Graduation Jobs',
+  'Post Graduation Jobs',
+  'ITI / Diploma Jobs',
+  'Direct Recruitment (सीधी भर्ती)',
+  'Contractual Jobs',
+  'Permanent Government Jobs',
+  'Central Government Jobs',
+];
+
 // ✅ SIMPLE, CLEAN SCHEMA - Only what admin form actually needs
 const examDetailSchema = new mongoose.Schema({
   // Basic Info
@@ -19,11 +53,11 @@ const examDetailSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Category is required'],
     enum: {
-      values: ['SSC', 'UPSC', 'Railway', 'Banking', 'Defence', 'State Wise', 'Teaching', 'Police'],
+      values: EXAM_CATEGORIES,
       message: '{VALUE} is not a valid category'
     }
   },
-  categories: [{ type: String, enum: ['SSC', 'UPSC', 'Railway', 'Banking', 'Defence', 'State Wise', 'Teaching', 'Police'] }],
+  categories: [{ type: String, enum: EXAM_CATEGORIES }],
   metaDescription: {
     type: String,
     default: '' // Optional field - not required

@@ -6,9 +6,9 @@ const CourseSchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true },
     thumbnailUrl: { type: String },
     description: { type: String },
-    priceOriginal: { type: Number, required: true },
-    priceSale: { type: Number, required: true },
-    categories: [{ type: String }],
+    priceOriginal: { type: Number, default: 0, min: 0 },
+    priceSale: { type: Number, default: 0, min: 0 },
+    categories: { type: [String], default: undefined },
     instructor: { type: String },
     externalLink: { type: String }
   },

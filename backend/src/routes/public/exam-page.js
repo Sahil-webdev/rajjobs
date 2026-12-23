@@ -300,6 +300,7 @@ function pageTemplate(exam, relatedExams) {
         <a href="/courses">Courses</a>
         <a class="active" href="/exams">Exams</a>
         <a href="/testseries">Test Series</a>
+        <a href="/about-us">About Us</a>
       </nav>
     </div>
   </header>

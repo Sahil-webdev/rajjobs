@@ -28,7 +28,7 @@ const initialForm: FormState = {
   isActive: true,
 };
 
-const categories = ['SSC', 'UPSC', 'Railway', 'Defence', 'Teacher', 'Banking', 'Army', 'Police', 'Other'];
+const categories = ['SSC', 'UPSC', 'Railway', 'Defence', 'Teacher', 'Banking', 'Army', 'Police', 'PSC & Civil Services', 'State PSC', 'Medical & Healthcare', 'Engineering', 'Judiciary & Court', 'Forest & Wildlife', 'Agriculture', 'Post Office', 'PSU', 'Research & Science', 'Clerk & Office', 'Municipal & Local Government', 'Cooperative & Insurance', 'Apprenticeship', '10th Pass Jobs', '12th Pass Jobs', 'Graduation Jobs', 'Post Graduation Jobs', 'ITI / Diploma Jobs', 'Direct Recruitment (सीधी भर्ती)', 'Contractual Jobs', 'Permanent Government Jobs', 'Central Government Jobs', 'Other'];
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);

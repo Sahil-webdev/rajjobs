@@ -12,12 +12,12 @@ const testSeriesSchema = new mongoose.Schema({
   },
   priceOriginal: {
     type: Number,
-    required: true,
+    default: 0,
     min: 0
   },
   priceSale: {
     type: Number,
-    required: true,
+    default: 0,
     min: 0
   },
   isFree: {
@@ -34,7 +34,7 @@ const testSeriesSchema = new mongoose.Schema({
 
 // Auto-calculate discount percentage
 testSeriesSchema.virtual('discount').get(function() {
-  if (this.priceOriginal > 0 && this.priceOriginal > this.priceSale) {
+  if (this.priceOriginal > 0 && this.priceSale > 0 && this.priceOriginal > this.priceSale) {
     return Math.round(((this.priceOriginal - this.priceSale) / this.priceOriginal) * 100);
   }
   return 0;

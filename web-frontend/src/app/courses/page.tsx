@@ -117,7 +117,11 @@ export default function CoursesPage() {
         {!loading && filteredCourses.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCourses.map((course) => {
-              const discount = course.priceOriginal > 0 
+              const hasOrig = course.priceOriginal > 0;
+              const hasSale = course.priceSale > 0;
+              const displayPrice = hasSale ? course.priceSale : hasOrig ? course.priceOriginal : null;
+              const showStrikethrough = hasOrig && hasSale && course.priceOriginal > course.priceSale;
+              const discount = showStrikethrough
                 ? Math.round(((course.priceOriginal - course.priceSale) / course.priceOriginal) * 100)
                 : 0;
               const category = course.categories?.[0] || 'Course';
@@ -165,8 +169,10 @@ export default function CoursesPage() {
                     )}
                     <div className="flex items-center justify-between mt-auto">
                       <div className="flex items-baseline gap-2">
-                        <span className="text-xl font-bold text-slate-900">₹{course.priceSale}</span>
-                        {course.priceOriginal > course.priceSale && (
+                        {displayPrice !== null && (
+                          <span className="text-xl font-bold text-slate-900">₹{displayPrice}</span>
+                        )}
+                        {showStrikethrough && (
                           <span className="text-sm text-slate-400 line-through">₹{course.priceOriginal}</span>
                         )}
                       </div>

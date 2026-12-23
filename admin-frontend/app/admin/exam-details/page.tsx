@@ -183,10 +183,33 @@ export default function ExamDetailsPage() {
               <option value="UPSC">UPSC</option>
               <option value="Railway">Railway</option>
               <option value="Banking">Banking</option>
-              <option value="Teacher">Teacher</option>
               <option value="Defence">Defence</option>
               <option value="State Wise">State Wise</option>
+              <option value="Teaching">Teaching</option>
               <option value="Police">Police</option>
+              <option value="PSC & Civil Services">PSC & Civil Services</option>
+              <option value="State PSC">State PSC</option>
+              <option value="Medical & Healthcare">Medical & Healthcare</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Judiciary & Court">Judiciary & Court</option>
+              <option value="Forest & Wildlife">Forest & Wildlife</option>
+              <option value="Agriculture">Agriculture</option>
+              <option value="Post Office">Post Office</option>
+              <option value="PSU">PSU</option>
+              <option value="Research & Science">Research & Science</option>
+              <option value="Clerk & Office">Clerk & Office</option>
+              <option value="Municipal & Local Government">Municipal & Local Government</option>
+              <option value="Cooperative & Insurance">Cooperative & Insurance</option>
+              <option value="Apprenticeship">Apprenticeship</option>
+              <option value="10th Pass Jobs">10th Pass Jobs</option>
+              <option value="12th Pass Jobs">12th Pass Jobs</option>
+              <option value="Graduation Jobs">Graduation Jobs</option>
+              <option value="Post Graduation Jobs">Post Graduation Jobs</option>
+              <option value="ITI / Diploma Jobs">ITI / Diploma Jobs</option>
+              <option value="Direct Recruitment (सीधी भर्ती)">Direct Recruitment (सीधी भर्ती)</option>
+              <option value="Contractual Jobs">Contractual Jobs</option>
+              <option value="Permanent Government Jobs">Permanent Government Jobs</option>
+              <option value="Central Government Jobs">Central Government Jobs</option>
             </select>
           </div>
           <div className="form-group" style={{ marginBottom: '0' }}>

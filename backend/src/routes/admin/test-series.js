@@ -139,11 +139,10 @@ router.post('/', asyncHandler(async (req, res) => {
     return res.status(400).json({ message: 'Title is required' });
   }
 
-  if (priceOriginal === undefined || priceSale === undefined) {
-    return res.status(400).json({ message: 'Prices are required' });
-  }
+  const parsedOriginal = Number(priceOriginal) || 0;
+  const parsedSale = Number(priceSale) || 0;
 
-  if (priceOriginal < 0 || priceSale < 0) {
+  if (parsedOriginal < 0 || parsedSale < 0) {
     return res.status(400).json({ message: 'Prices cannot be negative' });
   }
 
@@ -169,8 +168,8 @@ router.post('/', asyncHandler(async (req, res) => {
   const testSeries = new TestSeries({
     title: title.trim(),
     thumbnailUrl: finalThumbnailUrl,
-    priceOriginal,
-    priceSale,
+    priceOriginal: parsedOriginal,
+    priceSale: parsedSale,
     isFree: isFree || false,
     externalLink: externalLink || ''
   });
@@ -196,8 +195,16 @@ router.put('/:id', asyncHandler(async (req, res) => {
 
   // Update fields
   if (title !== undefined) testSeries.title = title.trim();
-  if (priceOriginal !== undefined) testSeries.priceOriginal = priceOriginal;
-  if (priceSale !== undefined) testSeries.priceSale = priceSale;
+  if (priceOriginal !== undefined) {
+    const parsedOriginal = Number(priceOriginal) || 0;
+    if (parsedOriginal < 0) return res.status(400).json({ message: 'Prices cannot be negative' });
+    testSeries.priceOriginal = parsedOriginal;
+  }
+  if (priceSale !== undefined) {
+    const parsedSale = Number(priceSale) || 0;
+    if (parsedSale < 0) return res.status(400).json({ message: 'Prices cannot be negative' });
+    testSeries.priceSale = parsedSale;
+  }
   if (isFree !== undefined) testSeries.isFree = isFree;
   if (externalLink !== undefined) testSeries.externalLink = externalLink;
 

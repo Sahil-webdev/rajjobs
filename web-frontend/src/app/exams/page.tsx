@@ -21,6 +21,29 @@ const categories = [
   { id: "banking", label: "Banking", value: "Banking", icon: "🏦" },
   { id: "state-wise", label: "State Wise", value: "State Wise", icon: "🗺️" },
   { id: "police", label: "Police", value: "Police", icon: "👮" },
+  { id: "psc-civil-services", label: "PSC & Civil Services", value: "PSC & Civil Services", icon: "🏛️" },
+  { id: "state-psc", label: "State PSC", value: "State PSC", icon: "📋" },
+  { id: "medical-healthcare", label: "Medical & Healthcare", value: "Medical & Healthcare", icon: "🏥" },
+  { id: "engineering", label: "Engineering", value: "Engineering", icon: "⚙️" },
+  { id: "judiciary-court", label: "Judiciary & Court", value: "Judiciary & Court", icon: "⚖️" },
+  { id: "forest-wildlife", label: "Forest & Wildlife", value: "Forest & Wildlife", icon: "🌲" },
+  { id: "agriculture", label: "Agriculture", value: "Agriculture", icon: "🌾" },
+  { id: "post-office", label: "Post Office", value: "Post Office", icon: "📮" },
+  { id: "psu", label: "PSU", value: "PSU", icon: "🏭" },
+  { id: "research-science", label: "Research & Science", value: "Research & Science", icon: "🔬" },
+  { id: "clerk-office", label: "Clerk & Office", value: "Clerk & Office", icon: "🗂️" },
+  { id: "municipal-local-govt", label: "Municipal & Local Government", value: "Municipal & Local Government", icon: "🏢" },
+  { id: "cooperative-insurance", label: "Cooperative & Insurance", value: "Cooperative & Insurance", icon: "🛡️" },
+  { id: "apprenticeship", label: "Apprenticeship", value: "Apprenticeship", icon: "🛠️" },
+  { id: "10th-pass-jobs", label: "10th Pass Jobs", value: "10th Pass Jobs", icon: "🎓" },
+  { id: "12th-pass-jobs", label: "12th Pass Jobs", value: "12th Pass Jobs", icon: "📖" },
+  { id: "graduation-jobs", label: "Graduation Jobs", value: "Graduation Jobs", icon: "🎓" },
+  { id: "post-graduation-jobs", label: "Post Graduation Jobs", value: "Post Graduation Jobs", icon: "📜" },
+  { id: "iti-diploma-jobs", label: "ITI / Diploma Jobs", value: "ITI / Diploma Jobs", icon: "🔧" },
+  { id: "direct-recruitment", label: "Direct Recruitment (सीधी भर्ती)", value: "Direct Recruitment (सीधी भर्ती)", icon: "📢" },
+  { id: "contractual-jobs", label: "Contractual Jobs", value: "Contractual Jobs", icon: "📝" },
+  { id: "permanent-government-jobs", label: "Permanent Government Jobs", value: "Permanent Government Jobs", icon: "✅" },
+  { id: "central-government-jobs", label: "Central Government Jobs", value: "Central Government Jobs", icon: "🇮🇳" },
 ];
 
 export default function ExamsPage() {
@@ -160,7 +183,7 @@ function ExamsContent() {
                 </span>
               </div>
 
-              <div className="p-2.5 max-h-[calc(100vh-220px)] overflow-y-auto custom-scrollbar">
+              <div className="p-2.5 max-h-72 lg:max-h-[calc(100vh-220px)] overflow-y-auto custom-scrollbar">
                 <div className="space-y-1">
                   {categories.map((category) => {
                     const isSelected = selectedCategory === category.value;

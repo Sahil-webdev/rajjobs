@@ -11,6 +11,40 @@ interface CreateExamPageProps {
   examId?: string;
 }
 
+const EXAM_CATEGORIES = [
+  'SSC',
+  'UPSC',
+  'Railway',
+  'Banking',
+  'Defence',
+  'State Wise',
+  'Teaching',
+  'Police',
+  'PSC & Civil Services',
+  'State PSC',
+  'Medical & Healthcare',
+  'Engineering',
+  'Judiciary & Court',
+  'Forest & Wildlife',
+  'Agriculture',
+  'Post Office',
+  'PSU',
+  'Research & Science',
+  'Clerk & Office',
+  'Municipal & Local Government',
+  'Cooperative & Insurance',
+  'Apprenticeship',
+  '10th Pass Jobs',
+  '12th Pass Jobs',
+  'Graduation Jobs',
+  'Post Graduation Jobs',
+  'ITI / Diploma Jobs',
+  'Direct Recruitment (सीधी भर्ती)',
+  'Contractual Jobs',
+  'Permanent Government Jobs',
+  'Central Government Jobs',
+];
+
 export default function CreateExamPage({ examId }: CreateExamPageProps = {}) {
   const router = useRouter();
   const isEdit = !!examId;
@@ -277,24 +311,7 @@ export default function CreateExamPage({ examId }: CreateExamPageProps = {}) {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '20px' }}>
-            <div>
-              <label style={{ fontWeight: '600', fontSize: '14px', color: '#374151', display: 'block', marginBottom: '8px' }}>
-                Category *
-              </label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px' }}>
-                {['SSC', 'UPSC', 'Railway', 'Banking', 'Defence', 'State Wise', 'Teaching', 'Police'].map((category) => (
-                  <label key={category} style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '14px' }}>
-                    <input type="checkbox" checked={formData.categories.includes(category)} onChange={(e) => setFormData((prev) => {
-                      const categories = e.target.checked ? [...prev.categories, category] : prev.categories.filter((item) => item !== category);
-                      return categories.length ? { ...prev, categories, category: categories[0] } : prev;
-                    })} />
-                    {category}
-                  </label>
-                ))}
-              </div>
-            </div>
-
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
             <div>
               <label style={{ fontWeight: '600', fontSize: '14px', color: '#374151', display: 'block', marginBottom: '8px' }}>
                 Status *
@@ -334,6 +351,23 @@ export default function CreateExamPage({ examId }: CreateExamPageProps = {}) {
                   outline: 'none'
                 }}
               />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{ fontWeight: '600', fontSize: '14px', color: '#374151', display: 'block', marginBottom: '10px' }}>
+              Category *
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px 14px', padding: '14px', border: '1px solid #e5e7eb', borderRadius: '8px', background: '#f9fafb' }}>
+              {EXAM_CATEGORIES.map((category) => (
+                <label key={category} style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '14px', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={formData.categories.includes(category)} onChange={(e) => setFormData((prev) => {
+                    const categories = e.target.checked ? [...prev.categories, category] : prev.categories.filter((item) => item !== category);
+                    return categories.length ? { ...prev, categories, category: categories[0] } : prev;
+                  })} />
+                  <span>{category}</span>
+                </label>
+              ))}
             </div>
           </div>
 

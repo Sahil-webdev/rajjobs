@@ -15,43 +15,11 @@ async function getExams() {
   }
 }
 
-// Fetch all courses
-async function getCourses() {
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/api/public/courses`,
-      { next: { revalidate: 3600 } }
-    );
-    const courses = await response.json();
-    return Array.isArray(courses) ? courses : [];
-  } catch (error) {
-    console.error('Error fetching courses for sitemap:', error);
-    return [];
-  }
-}
-
-// Fetch all test series
-async function getTestSeries() {
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/api/public/test-series`,
-      { next: { revalidate: 3600 } }
-    );
-    const testSeries = await response.json();
-    return Array.isArray(testSeries) ? testSeries : [];
-  } catch (error) {
-    console.error('Error fetching test series for sitemap:', error);
-    return [];
-  }
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://rajjobs.com';
   
   // Fetch dynamic content
   const exams = await getExams();
-  const courses = await getCourses();
-  const testSeries = await getTestSeries();
   
   // Static pages
   const staticPages = [
@@ -60,6 +28,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'daily' as const,
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/about-us`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/exams`,
@@ -88,33 +62,49 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   
   // Exam pages
-  const examPages = exams.map((exam: any) => ({
+  const examPages = exams.map((exam: { slug: string; updatedAt?: string; lastUpdated?: string }) => ({
     url: `${baseUrl}/exams/${exam.slug}`,
-    lastModified: exam.lastUpdated ? new Date(exam.lastUpdated) : new Date(),
+    lastModified: exam.updatedAt ? new Date(exam.updatedAt) : (exam.lastUpdated ? new Date(exam.lastUpdated) : new Date()),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }));
   
-  // Course pages (if they exist)
-  const coursePages = courses.map((course: any) => ({
-    url: `${baseUrl}/courses/${course.slug}`,
-    lastModified: course.updatedAt ? new Date(course.updatedAt) : new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }));
-  
-  // Test series pages (if they exist)
-  const testSeriesPages = testSeries.map((test: any) => ({
-    url: `${baseUrl}/testseries/${test._id}`,
-    lastModified: test.updatedAt ? new Date(test.updatedAt) : new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }));
-  
   // Category pages
-  const categories = ['SSC', 'UPSC', 'Railway', 'Banking', 'Teacher', 'Defence'];
+  const categories = [
+    'SSC',
+    'UPSC',
+    'Railway',
+    'Banking',
+    'Defence',
+    'Teaching',
+    'State Wise',
+    'Police',
+    'PSC & Civil Services',
+    'State PSC',
+    'Medical & Healthcare',
+    'Engineering',
+    'Judiciary & Court',
+    'Forest & Wildlife',
+    'Agriculture',
+    'Post Office',
+    'PSU',
+    'Research & Science',
+    'Clerk & Office',
+    'Municipal & Local Government',
+    'Cooperative & Insurance',
+    'Apprenticeship',
+    '10th Pass Jobs',
+    '12th Pass Jobs',
+    'Graduation Jobs',
+    'Post Graduation Jobs',
+    'ITI / Diploma Jobs',
+    'Direct Recruitment (सीधी भर्ती)',
+    'Contractual Jobs',
+    'Permanent Government Jobs',
+    'Central Government Jobs',
+  ];
   const categoryPages = categories.map(category => ({
-    url: `${baseUrl}/exams?category=${category}`,
+    url: `${baseUrl}/exams?category=${encodeURIComponent(category)}`,
     lastModified: new Date(),
     changeFrequency: 'daily' as const,
     priority: 0.7,
@@ -125,7 +115,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPages,
     ...categoryPages,
     ...examPages,
-    ...coursePages,
-    ...testSeriesPages,
   ];
 }

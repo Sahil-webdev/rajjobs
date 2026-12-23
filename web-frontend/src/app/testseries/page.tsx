@@ -63,8 +63,14 @@ export default function TestSeriesPage() {
                   <h2 className="mb-5 text-lg font-semibold text-slate-900">{item.title}</h2>
                   <div className="mt-auto flex items-center justify-between gap-3">
                     <div className="flex items-baseline gap-2">
-                      <span className={`text-xl font-bold ${item.isFree ? "text-green-600" : "text-slate-900"}`}>{item.isFree ? "FREE" : `₹${item.priceSale}`}</span>
-                      {!item.isFree && item.priceOriginal > item.priceSale && <span className="text-sm text-slate-400 line-through">₹{item.priceOriginal}</span>}
+                      {(item.isFree || item.priceSale > 0 || item.priceOriginal > 0) && (
+                        <span className={`text-xl font-bold ${item.isFree ? "text-green-600" : "text-slate-900"}`}>
+                          {item.isFree ? "FREE" : `₹${item.priceSale > 0 ? item.priceSale : item.priceOriginal}`}
+                        </span>
+                      )}
+                      {!item.isFree && item.priceOriginal > 0 && item.priceSale > 0 && item.priceOriginal > item.priceSale && (
+                        <span className="text-sm text-slate-400 line-through">₹{item.priceOriginal}</span>
+                      )}
                     </div>
                     {item.externalLink?.trim() ? <a href={item.externalLink.trim()} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">View Details</a> : <span className="rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-500">View Details</span>}
                   </div>

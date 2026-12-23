@@ -35,10 +35,10 @@ const siteSchemas = [
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.rajjobs.com"),
   title: {
-    default: "RajJobs - Competitive Exam Preparation",
+    default: "Rajasthan Govt Jobs 2027 & Exam Preparation | RajJobs",
     template: "%s | RajJobs",
   },
-  description: "Prepare for SSC, UPSC, Railway, Banking and other competitive exams with RajJobs",
+  description: "RajJobs brings you the latest Rajasthan government job notifications, video courses and test series for all Rajasthan competitive exams. Start preparing today.",
   icons: {
     icon: '/logo2.png',
   },

@@ -15,7 +15,6 @@ export default function CreateCoursePage() {
     title: "",
     thumbnailUrl: "",
     description: "",
-    category: "SSC Exam",
     priceOriginal: 0,
     priceSale: 0,
     instructor: "",
@@ -25,8 +24,8 @@ export default function CreateCoursePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.title || formData.priceOriginal === 0 || formData.priceSale === 0) {
-      setError("Please fill Title, Original Price and Sale Price");
+    if (!formData.title.trim()) {
+      setError("Please fill Course Title");
       return;
     }
 
@@ -44,7 +43,6 @@ export default function CreateCoursePage() {
 
       const payload = {
         ...formData,
-        categories: [formData.category]
       };
 
       const response = await fetch(
@@ -134,23 +132,6 @@ export default function CreateCoursePage() {
           </div>
 
           <div className="form-group">
-            <label>Category *</label>
-            <select
-              value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="input"
-            >
-              <option value="SSC Exam">SSC Exam</option>
-              <option value="Banking Exam">Banking Exam</option>
-              <option value="Teaching Exam">Teaching Exam</option>
-              <option value="Railway Exam">Railway Exam</option>
-              <option value="Civil Service Exam">Civil Service Exam</option>
-              <option value="Defence Exam">Defence Exam</option>
-              <option value="State Exams">State Exams</option>
-            </select>
-          </div>
-
-          <div className="form-group">
             <label>Instructor Name</label>
             <input
               type="text"
@@ -178,43 +159,51 @@ export default function CreateCoursePage() {
 
           <div className="grid grid-2">
             <div className="form-group">
-              <label>Original Price (₹) *</label>
+              <label>Original Price (₹)</label>
               <input
                 type="number"
-                placeholder="e.g. 5000"
+                min="0"
+                placeholder="e.g. 5000 (optional)"
                 value={formData.priceOriginal || ''}
-                onChange={(e) => setFormData({ ...formData, priceOriginal: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setFormData({ ...formData, priceOriginal: Math.max(0, parseFloat(e.target.value) || 0) })}
                 className="input"
-                required
               />
             </div>
 
             <div className="form-group">
-              <label>Sale Price (₹) *</label>
+              <label>Sale Price (₹)</label>
               <input
                 type="number"
-                placeholder="e.g. 1999"
+                min="0"
+                placeholder="e.g. 1999 (optional)"
                 value={formData.priceSale || ''}
-                onChange={(e) => setFormData({ ...formData, priceSale: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setFormData({ ...formData, priceSale: Math.max(0, parseFloat(e.target.value) || 0) })}
                 className="input"
-                required
               />
             </div>
           </div>
 
-          {formData.priceOriginal > 0 && formData.priceSale > 0 && (
+          {(formData.priceOriginal > 0 || formData.priceSale > 0) && (
             <div style={{ marginTop: '16px', padding: '16px', background: '#f3f4f6', borderRadius: '8px' }}>
               <p style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px' }}>Price Preview:</p>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#10b981' }}>₹{formData.priceSale}</span>
-                <span style={{ fontSize: '16px', color: '#9ca3af', textDecoration: 'line-through' }}>₹{formData.priceOriginal}</span>
-                <span className="badge-success">
-                  {Math.round((1 - formData.priceSale / formData.priceOriginal) * 100)}% OFF
+                <span style={{ fontSize: '20px', fontWeight: 'bold', color: '#10b981' }}>
+                  ₹{formData.priceSale > 0 ? formData.priceSale : formData.priceOriginal}
                 </span>
+                {formData.priceOriginal > 0 && formData.priceSale > 0 && formData.priceOriginal > formData.priceSale && (
+                  <>
+                    <span style={{ fontSize: '16px', color: '#9ca3af', textDecoration: 'line-through' }}>₹{formData.priceOriginal}</span>
+                    <span className="badge-success">
+                      {Math.round((1 - formData.priceSale / formData.priceOriginal) * 100)}% OFF
+                    </span>
+                  </>
+                )}
               </div>
-              <p style={{ fontSize: '13px', color: '#6b7280', marginTop: '8px' }}>
-                Students save ₹{formData.priceOriginal - formData.priceSale}
-              </p>
+              {formData.priceOriginal > 0 && formData.priceSale > 0 && formData.priceOriginal > formData.priceSale && (
+                <p style={{ fontSize: '13px', color: '#6b7280', marginTop: '8px' }}>
+                  Students save ₹{formData.priceOriginal - formData.priceSale}
+                </p>
+              )}
             </div>
           )}
         </div>

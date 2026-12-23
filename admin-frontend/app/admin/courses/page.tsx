@@ -9,10 +9,8 @@ interface Course {
   slug: string;
   thumbnailUrl?: string;
   description?: string;
-  category?: string;
   priceOriginal: number;
   priceSale: number;
-  categories?: string[];
   instructor?: string;
   externalLink?: string;
   createdAt: string;
@@ -22,17 +20,17 @@ export default function CoursesPage() {
   const router = useRouter();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState({ category: "", search: "" });
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetchCourses();
-  }, [filter]);
+  }, [search]);
 
   const fetchCourses = async () => {
     try {
       const token = localStorage.getItem('accessToken');
       const queryParams = new URLSearchParams();
-      if (filter.search) queryParams.append("search", filter.search);
+      if (search) queryParams.append("search", search);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/admin/courses?${queryParams}`,
@@ -75,14 +73,6 @@ export default function CoursesPage() {
     }
   };
 
-  // Filter courses by category
-  const filteredCourses = courses.filter((course) => {
-    if (filter.category && course.categories && course.categories.length > 0) {
-      return course.categories.includes(filter.category);
-    }
-    return true;
-  });
-
   return (
     <div className="container">
       {/* Page Header */}
@@ -103,7 +93,7 @@ export default function CoursesPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-3" style={{ marginBottom: '24px' }}>
+      <div className="grid grid-2" style={{ marginBottom: '24px' }}>
         <div className="card">
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '8px', fontWeight: '600', textTransform: 'uppercase' }}>Total Courses</div>
@@ -112,53 +102,26 @@ export default function CoursesPage() {
         </div>
         <div className="card">
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '8px', fontWeight: '600', textTransform: 'uppercase' }}>Categories</div>
-            <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#10b981' }}>
-              {new Set(courses.flatMap(c => c.categories || [])).size}
-            </div>
-          </div>
-        </div>
-        <div className="card">
-          <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '8px', fontWeight: '600', textTransform: 'uppercase' }}>Avg Price</div>
             <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#f59e0b' }}>
-              ₹{courses.length > 0 ? Math.round(courses.reduce((sum, c) => sum + c.priceSale, 0) / courses.length) : 0}
+              ₹{courses.length > 0 ? Math.round(courses.reduce((sum, c) => sum + (c.priceSale > 0 ? c.priceSale : c.priceOriginal || 0), 0) / courses.length) : 0}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Search */}
       <div className="card" style={{ marginBottom: '24px' }}>
-        <h3 style={{ marginBottom: '16px', fontSize: '14px', fontWeight: '600' }}>🔍 Filter Courses</h3>
-        <div className="grid grid-2">
-          <div className="form-group" style={{ marginBottom: '0' }}>
-            <label>Category</label>
-            <select
-              value={filter.category}
-              onChange={(e) => setFilter({ ...filter, category: e.target.value })}
-              className="input"
-            >
-              <option value="">All Categories</option>
-              <option value="SSC Exam">SSC Exam</option>
-              <option value="Banking Exam">Banking Exam</option>
-              <option value="Teaching Exam">Teaching Exam</option>
-              <option value="Railway Exam">Railway Exam</option>
-              <option value="Civil Service Exam">Civil Service Exam</option>
-              <option value="Defence Exam">Defence Exam</option>
-              <option value="State Exams">State Exams</option>
-            </select>
-          </div>
-          <div className="form-group" style={{ marginBottom: '0' }}>
-            <label>Search</label>
-            <input
-              type="text"
-              placeholder="Search course titles..."
-              value={filter.search}
-              onChange={(e) => setFilter({ ...filter, search: e.target.value })}
-              className="input"
-            />
-          </div>
+        <h3 style={{ marginBottom: '16px', fontSize: '14px', fontWeight: '600' }}>🔍 Search Courses</h3>
+        <div className="form-group" style={{ marginBottom: '0' }}>
+          <label>Search</label>
+          <input
+            type="text"
+            placeholder="Search course titles..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="input"
+          />
         </div>
       </div>
 
@@ -169,7 +132,7 @@ export default function CoursesPage() {
           <p style={{ marginTop: '16px', color: '#6b7280', fontWeight: '500' }}>Loading courses...</p>
           <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); }}`}</style>
         </div>
-      ) : filteredCourses.length === 0 ? (
+      ) : courses.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '60px' }}>
           <div style={{ fontSize: '64px', marginBottom: '16px' }}>📚</div>
           <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '8px' }}>No Courses Found</h3>
@@ -186,7 +149,7 @@ export default function CoursesPage() {
         </div>
       ) : (
         <div className="grid grid-3">
-          {filteredCourses.map((course) => (
+          {courses.map((course) => (
             <div
               key={course._id}
               className="card"
@@ -211,11 +174,6 @@ export default function CoursesPage() {
                 ) : (
                   <div style={{ fontSize: '48px', color: '#93c5fd' }}>📚</div>
                 )}
-                {course.categories && course.categories.length > 0 && (
-                  <div style={{ position: 'absolute', top: '12px', right: '12px' }}>
-                    <span className="badge-primary">{course.categories[0]}</span>
-                  </div>
-                )}
               </div>
 
               {/* Content */}
@@ -231,17 +189,21 @@ export default function CoursesPage() {
                 )}
 
                 {/* Price */}
-                <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '18px', fontWeight: 'bold', color: '#10b981' }}>₹{course.priceSale}</span>
-                  {course.priceOriginal > course.priceSale && (
-                    <>
-                      <span style={{ fontSize: '14px', color: '#9ca3af', textDecoration: 'line-through' }}>₹{course.priceOriginal}</span>
-                      <span className="badge-success" style={{ fontSize: '11px' }}>
-                        {Math.round((1 - course.priceSale / course.priceOriginal) * 100)}% OFF
-                      </span>
-                    </>
-                  )}
-                </div>
+                {(course.priceSale > 0 || course.priceOriginal > 0) && (
+                  <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '18px', fontWeight: 'bold', color: '#10b981' }}>
+                      ₹{course.priceSale > 0 ? course.priceSale : course.priceOriginal}
+                    </span>
+                    {course.priceOriginal > 0 && course.priceSale > 0 && course.priceOriginal > course.priceSale && (
+                      <>
+                        <span style={{ fontSize: '14px', color: '#9ca3af', textDecoration: 'line-through' }}>₹{course.priceOriginal}</span>
+                        <span className="badge-success" style={{ fontSize: '11px' }}>
+                          {Math.round((1 - course.priceSale / course.priceOriginal) * 100)}% OFF
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
 
                 {/* Buttons */}
                 <div style={{ display: 'flex', gap: '8px' }}>

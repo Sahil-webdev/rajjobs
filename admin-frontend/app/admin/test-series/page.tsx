@@ -90,8 +90,8 @@ export default function TestSeriesPage() {
     setForm({
       title: ts.title,
       thumbnailUrl: ts.thumbnailUrl || "",
-      priceOriginal: ts.priceOriginal,
-      priceSale: ts.priceSale,
+      priceOriginal: ts.priceOriginal || "",
+      priceSale: ts.priceSale || "",
       isFree: ts.isFree || false,
       externalLink: ts.externalLink || ''
     });
@@ -160,30 +160,28 @@ export default function TestSeriesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">
-                Original Price (₹) *
+                Original Price (₹)
               </label>
               <input
                 type="number"
                 className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                placeholder="999"
+                placeholder="999 (optional)"
                 value={form.priceOriginal}
                 onChange={(e) => setForm({ ...form, priceOriginal: e.target.value })}
                 min="0"
-                required
               />
             </div>
             <div>
               <label className="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">
-                Sale Price (₹) *
+                Sale Price (₹)
               </label>
               <input
                 type="number"
                 className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                placeholder="499"
+                placeholder="499 (optional)"
                 value={form.priceSale}
                 onChange={(e) => setForm({ ...form, priceSale: e.target.value })}
                 min="0"
-                required
               />
             </div>
           </div>
@@ -263,7 +261,7 @@ export default function TestSeriesPage() {
                 </thead>
               <tbody>
                 {testSeries.map((ts) => {
-                  const discount = ts.priceOriginal > 0 
+                  const discount = ts.priceOriginal > 0 && ts.priceSale > 0 && ts.priceOriginal > ts.priceSale
                     ? Math.round(((ts.priceOriginal - ts.priceSale) / ts.priceOriginal) * 100)
                     : 0;
                   
@@ -283,8 +281,8 @@ export default function TestSeriesPage() {
                         )}
                       </td>
                       <td className="py-2 px-2 sm:px-3 font-medium text-slate-900 max-w-[100px] sm:max-w-[150px] truncate">{ts.title}</td>
-                      <td className="py-2 px-2 sm:px-3 text-slate-600 whitespace-nowrap hidden md:table-cell">₹{ts.priceOriginal}</td>
-                      <td className="py-2 px-2 sm:px-3 font-semibold text-green-600 whitespace-nowrap">₹{ts.priceSale}</td>
+                      <td className="py-2 px-2 sm:px-3 text-slate-600 whitespace-nowrap hidden md:table-cell">{ts.priceOriginal > 0 ? `₹${ts.priceOriginal}` : "—"}</td>
+                      <td className="py-2 px-2 sm:px-3 font-semibold text-green-600 whitespace-nowrap">{ts.priceSale > 0 ? `₹${ts.priceSale}` : "—"}</td>
                       <td className="py-2 px-2 sm:px-3 hidden xl:table-cell">
                         {discount > 0 && (
                           <span className="inline-block px-1.5 py-0.5 bg-orange-100 text-orange-800 rounded text-[10px] font-bold whitespace-nowrap">
